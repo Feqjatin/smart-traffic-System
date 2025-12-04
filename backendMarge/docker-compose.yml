@@ -1,0 +1,75 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:13-alpine
+    container_name: traffic_db
+    volumes:
+      - postgres_data:/var/lib/postgresql/data/
+    environment:
+      - POSTGRES_USER=admin
+      - POSTGRES_PASSWORD=secret
+      - POSTGRES_DB=traffic_system
+    ports:
+      - "5432:5432"
+    networks:
+      - traffic_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin -d traffic_system"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  cache:
+    image: redis:6.2-alpine
+    container_name: traffic_cache
+    ports:
+      - "6379:6379"
+    networks:
+      - traffic_network
+
+  api:
+    build:
+      context: .
+      dockerfile: ./api/Dockerfile
+    container_name: traffic_api
+    command: uvicorn api.main:app --host 0.0.0.0 --port 8000 --reload
+    volumes:
+      - ./api:/app/api
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      cache:
+        condition: service_started
+    networks:
+      - traffic_network
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  worker:
+    build:
+      context: .
+      dockerfile: ./api/Dockerfile
+    container_name: traffic_worker
+    command: celery -A api.celery_config worker --loglevel=info
+    volumes:
+      - ./api:/app/api
+    depends_on:
+      db:
+        condition: service_healthy
+      cache:
+        condition: service_started
+    networks:
+      - traffic_network
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+networks:
+  traffic_network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  

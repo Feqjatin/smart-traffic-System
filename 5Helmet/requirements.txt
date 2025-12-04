@@ -1,0 +1,11 @@
+
+ultralytics==8.3.205    # The core YOLOv8 framework for AI detection and tracking
+opencv-python==4.10.0.84 # For video and image processing (capturing frames, drawing boxes)
+numpy==1.26.4          # Fundamental package for numerical operations, used by OpenCV and Ultralytics
+
+lap==0.4.0             # Required by the BoTSORT tracker for linear assignment problem solving
+
+pymongo==4.7.2         # The official driver for connecting to the MongoDB Atlas database
+
+reportlab==4.2.0       # For creating and generating the PDF e-challan memos
+

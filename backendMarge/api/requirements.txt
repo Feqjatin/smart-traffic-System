@@ -1,0 +1,8 @@
+fastapi
+uvicorn[standard]
+sqlalchemy
+psycopg2-binary
+redis
+python-multipart
+celery[redis]
+httpx  # NEW: Async HTTP client to call external APIs
